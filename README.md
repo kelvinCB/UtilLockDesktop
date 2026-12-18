@@ -40,8 +40,9 @@ alarma calla mientras la cámara ve a una persona y se apaga al completar las 5.
 analizan en el equipo con MediaPipe (incluido en `Camera/vendor`), sin guardarlas ni enviarlas.
 
 Con la protección activada, **desactivarla, salir o quitar palabras, sitios o filtros cuesta 100
-flexiones**, como en el móvil. Mientras la app está en pruebas, el contador tiene un botón «solo
-pruebas» que las salta (y el de la alarma la apaga), así que sin cámara no te quedas encerrado.
+flexiones**, como en el móvil. No hay botón para saltárselas: **sin una cámara que funcione no se
+puede desactivar desde la app**. («Quitar alarma (solo pruebas)» solo apaga el ruido; la protección
+sigue activa.)
 
 ## Cómo bloquea
 
@@ -71,8 +72,7 @@ No cubre:
 - La página puede verse una fracción de segundo antes de cerrarse.
 
 No es infalible contra ti mismo: eres administrador del equipo y puedes desactivarlo, terminar el
-proceso, editar hosts o desinstalar la app. Las 100 flexiones son un freno, no una cerradura, y hoy
-el botón «solo pruebas» las salta.
+proceso, editar hosts o desinstalar la app. Las 100 flexiones son un freno, no una cerradura.
 
 ## Cuidado con las palabras amplias
 

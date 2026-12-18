@@ -50,7 +50,8 @@
             <Button x:Name="Back" Style="{StaticResource BaseButton}" Margin="6,0" IsCancel="True"/>
             <Button x:Name="OtherCamera" Style="{StaticResource BaseButton}" Margin="6,0" Content="Cambiar cámara"
                     Visibility="Collapsed"/>
-            <Button x:Name="TestOff" Style="{StaticResource BaseButton}" Margin="6,0" Content="Quitar alarma (solo pruebas)"/>
+            <Button x:Name="TestOff" Style="{StaticResource BaseButton}" Margin="6,0" Content="Quitar alarma (solo pruebas)"
+                    Visibility="Collapsed"/>
         </StackPanel>
     </Grid>
     </Grid>

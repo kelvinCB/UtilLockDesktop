@@ -6,7 +6,8 @@
   Administrar dispositivos* y activa su uso como cámara. Las imágenes se analizan en tu equipo y no
   se guardan ni se envían.
 - **Desactivar la protección cuesta 100 flexiones**, igual que salir o quitar palabras y sitios.
-- La app sigue en pruebas: los botones «solo pruebas» apagan la alarma y saltan las 100 flexiones.
+- No se pueden saltar: **antes de activar la protección, comprueba que tu cámara funciona**
+  (con «Probar alarma»).
 
 ## Instalar
 

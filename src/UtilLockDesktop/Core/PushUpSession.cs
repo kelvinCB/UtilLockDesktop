@@ -6,10 +6,7 @@ public static class StopRules
     /// <summary>Push-ups to switch the protection off, quit, or remove a word or a site.</summary>
     public const int Reps = 100;
 
-    /// <summary>
-    /// On, as on the phone. The counter screen keeps a "solo pruebas" button that skips them, so a
-    /// broken camera does not lock anyone in while the app is being tried out.
-    /// </summary>
+    /// <summary>On, as on the phone: there is no button that skips them.</summary>
     public static readonly bool Enforced = true;
 
     /// <summary>What it costs: 0 if the rule is ever switched off.</summary>
