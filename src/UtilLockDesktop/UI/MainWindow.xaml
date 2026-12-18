@@ -1,0 +1,202 @@
+<Window x:Class="UtilLock.Desktop.UI.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:UtilLock.Desktop.UI"
+        Title="UtilLock" Width="1060" Height="810" MinWidth="960" MinHeight="660"
+        Icon="pack://application:,,,/UtilLockDesktop;component/Assets/utillock.ico"
+        WindowStartupLocation="CenterScreen" Background="#0A0D1C" UseLayoutRounding="True"
+        TextOptions.TextFormattingMode="Ideal" FontFamily="Segoe UI Variable Text, Segoe UI" Foreground="#F6F4FF">
+    <Grid x:Name="Root" Background="{StaticResource Bg}">
+        <Grid x:Name="Page" Margin="18">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="372"/>
+                <ColumnDefinition Width="18"/>
+                <ColumnDefinition Width="*"/>
+            </Grid.ColumnDefinitions>
+
+            <!-- Hero: who protects you and whether it is on. -->
+            <Border x:Name="Hero" CornerRadius="24" BorderThickness="1" BorderBrush="{StaticResource CardStroke}">
+                <Border.Background>
+                    <LinearGradientBrush StartPoint="0,0" EndPoint="0.3,1">
+                        <GradientStop Color="#1B2140" Offset="0"/>
+                        <GradientStop Color="#0D1124" Offset="1"/>
+                    </LinearGradientBrush>
+                </Border.Background>
+                <Grid Margin="26,22">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <StackPanel>
+                        <TextBlock FontFamily="{StaticResource Display}" FontSize="27" FontWeight="Bold">
+                            <Run Text="Util" Foreground="#F6F4FF"/><Run Text="Lock" Foreground="#FF7A2F"/>
+                        </TextBlock>
+                        <TextBlock Style="{StaticResource Hint}" Text="Tu escudo para navegar sin tentaciones"/>
+                    </StackPanel>
+
+                    <Viewbox Grid.Row="1" Margin="0,6">
+                        <Grid Width="320" Height="320">
+                            <Ellipse x:Name="Glow" Width="300" Height="300">
+                                <Ellipse.Fill>
+                                    <RadialGradientBrush>
+                                        <GradientStop x:Name="GlowCore" Color="#66FF7A2F" Offset="0"/>
+                                        <GradientStop Color="#00FF7A2F" Offset="1"/>
+                                    </RadialGradientBrush>
+                                </Ellipse.Fill>
+                            </Ellipse>
+                            <Ellipse x:Name="Ring1" Width="220" Height="220" Stroke="#FF7A2F" StrokeThickness="2" Opacity="0" RenderTransformOrigin="0.5,0.5"/>
+                            <Ellipse x:Name="Ring2" Width="220" Height="220" Stroke="#FFC857" StrokeThickness="1.5" Opacity="0" RenderTransformOrigin="0.5,0.5"/>
+                            <Ellipse x:Name="Ring3" Width="220" Height="220" Stroke="#FF7A2F" StrokeThickness="1" Opacity="0" RenderTransformOrigin="0.5,0.5"/>
+                            <ui:UliView x:Name="Uli"/>
+                        </Grid>
+                    </Viewbox>
+
+                    <StackPanel Grid.Row="2">
+                        <Border x:Name="Pill" HorizontalAlignment="Center" CornerRadius="12" Padding="12,5" Background="#22767CA0">
+                            <StackPanel Orientation="Horizontal">
+                                <Ellipse x:Name="PillDot" Width="8" Height="8" Fill="{StaticResource Faint}" Margin="0,0,8,0" VerticalAlignment="Center"/>
+                                <TextBlock x:Name="PillText" FontSize="11.5" FontWeight="Bold" Foreground="{StaticResource Muted}"/>
+                            </StackPanel>
+                        </Border>
+                        <TextBlock x:Name="Headline" Margin="0,10,0,0" FontFamily="{StaticResource Display}" FontSize="27"
+                                   FontWeight="Bold" TextAlignment="Center" TextWrapping="Wrap"/>
+                        <TextBlock x:Name="Detail" Margin="0,4,0,16" FontSize="13" Foreground="{StaticResource Muted}"
+                                   TextAlignment="Center" TextWrapping="Wrap" MinHeight="36"/>
+                        <Button x:Name="Toggle" Style="{StaticResource PrimaryButton}" FontSize="17" Padding="18,15"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <ScrollViewer Grid.Column="2" VerticalScrollBarVisibility="Auto" HorizontalScrollBarVisibility="Disabled">
+                <StackPanel x:Name="Cards" Margin="0,0,6,0">
+                    <!-- Banner shown when the lists changed after the system block was applied. -->
+                    <Border x:Name="Banner" Visibility="Collapsed" CornerRadius="16" Padding="16,12" Margin="0,0,0,14"
+                            Background="#26FFC857" BorderBrush="#66FFC857" BorderThickness="1">
+                        <DockPanel>
+                            <Button x:Name="Reapply" DockPanel.Dock="Right" Style="{StaticResource PrimaryButton}" Content="Aplicar ahora" Margin="12,0,0,0"/>
+                            <TextBlock x:Name="BannerText" VerticalAlignment="Center" TextWrapping="Wrap" FontSize="13"/>
+                        </DockPanel>
+                    </Border>
+
+                    <UniformGrid Columns="3" Margin="0,0,-12,14">
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0" Padding="16,12">
+                            <StackPanel>
+                                <TextBlock x:Name="StatSites" Style="{StaticResource Number}" Text="0"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="sitios en la lista"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0" Padding="16,12">
+                            <StackPanel>
+                                <TextBlock x:Name="StatWords" Style="{StaticResource Number}" Text="0"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="palabras prohibidas"/>
+                            </StackPanel>
+                        </Border>
+                        <Border Style="{StaticResource CardBorder}" Margin="0,0,12,0" Padding="16,12">
+                            <StackPanel>
+                                <TextBlock x:Name="StatBlocks" Style="{StaticResource Number}" Text="0" Foreground="{StaticResource Orange}"/>
+                                <TextBlock Style="{StaticResource Hint}" Text="bloqueos hoy"/>
+                            </StackPanel>
+                        </Border>
+                    </UniformGrid>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Palabras prohibidas"/>
+                            <TextBlock Style="{StaticResource Hint}" Text="Se bloquean en direcciones y búsquedas."/>
+                            <!-- Right column: add, with the eye right under it. -->
+                            <Grid Margin="0,12,0,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="Auto"/>
+                                </Grid.RowDefinitions>
+                                <TextBox x:Name="WordInput" Style="{StaticResource Field}" Tag="Escribe una palabra y pulsa Enter"
+                                         AutomationProperties.Name="Nueva palabra"/>
+                                <Button x:Name="AddWord" Grid.Column="1" Style="{StaticResource AddButton}"/>
+                                <WrapPanel x:Name="Words" Grid.Row="1" Margin="0,12,-8,-8"/>
+                                <Button x:Name="Eye" Grid.Row="1" Grid.Column="1" Style="{StaticResource IconButton}" Content="&#xE7B3;"
+                                        Width="112" Margin="10,10,0,0" VerticalAlignment="Top"
+                                        AutomationProperties.Name="Ver las palabras" ToolTip="Ver las palabras"/>
+                            </Grid>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}" Margin="0,0,0,14">
+                        <StackPanel>
+                            <TextBlock Style="{StaticResource CardTitle}" Text="Sitios bloqueados"/>
+                            <TextBlock x:Name="SitesHint" Style="{StaticResource Hint}"/>
+                            <DockPanel Margin="0,12,0,0">
+                                <Button x:Name="AddSite" DockPanel.Dock="Right" Style="{StaticResource AddButton}"/>
+                                <TextBox x:Name="SiteInput" Style="{StaticResource Field}" Tag="ejemplo.com"
+                                         AutomationProperties.Name="Nuevo sitio"/>
+                            </DockPanel>
+                            <TextBlock x:Name="SiteError" Visibility="Collapsed" Margin="2,8,0,0" FontSize="12.5"
+                                       Foreground="{StaticResource Gold}" TextWrapping="Wrap"/>
+                            <WrapPanel x:Name="Sites" Margin="0,12,-8,-8"/>
+                        </StackPanel>
+                    </Border>
+
+                    <Border Style="{StaticResource CardBorder}">
+                        <StackPanel>
+                            <DockPanel>
+                                <Button x:Name="TestAlarm" DockPanel.Dock="Right" Style="{StaticResource BaseButton}" Margin="14,0,0,0"
+                                        Padding="16,8" VerticalAlignment="Center" Content="Probar alarma"/>
+                                <StackPanel>
+                                    <TextBlock FontWeight="SemiBold" FontSize="14" Text="Alarma de push-ups"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="Suena fuerte cuando caes en una palabra prohibida."/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Rectangle Height="1" Fill="{StaticResource CardStroke}" Margin="0,14"/>
+                            <DockPanel>
+                                <CheckBox x:Name="AdultList" DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="14,0,0,0"
+                                          AutomationProperties.Name="Lista de sitios para adultos"/>
+                                <StackPanel>
+                                    <TextBlock FontWeight="SemiBold" FontSize="14" Text="Sitios para adultos conocidos"/>
+                                    <TextBlock x:Name="AdultHint" Style="{StaticResource Hint}"/>
+                                </StackPanel>
+                            </DockPanel>
+                            <Rectangle Height="1" Fill="{StaticResource CardStroke}" Margin="0,14"/>
+                            <DockPanel>
+                                <CheckBox x:Name="FamilyDns" DockPanel.Dock="Right" Style="{StaticResource Switch}" Margin="14,0,0,0"
+                                          AutomationProperties.Name="Filtro DNS familiar"/>
+                                <StackPanel>
+                                    <TextBlock FontWeight="SemiBold" FontSize="14" Text="Filtro DNS familiar"/>
+                                    <TextBlock Style="{StaticResource Hint}" Text="Bloquea también sitios que no están en la lista. Tus consultas DNS irán a Cloudflare."/>
+                                </StackPanel>
+                            </DockPanel>
+                        </StackPanel>
+                    </Border>
+                </StackPanel>
+            </ScrollViewer>
+        </Grid>
+
+        <!-- In-window dialog, instead of the grey Windows message box. -->
+        <Grid x:Name="Overlay" Visibility="Collapsed" Background="#D905060E">
+            <Border x:Name="Dialog" Style="{StaticResource CardBorder}" Width="440" Padding="28" CornerRadius="24"
+                    HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+                <Border.RenderTransform><ScaleTransform x:Name="DialogScale"/></Border.RenderTransform>
+                <StackPanel>
+                    <ui:UliView x:Name="DialogMascot" Width="132" Height="132" HorizontalAlignment="Center" Talks="False"/>
+                    <Grid x:Name="Spinner" Width="54" Height="54" Margin="0,8" Visibility="Collapsed" RenderTransformOrigin="0.5,0.5">
+                        <Grid.RenderTransform><RotateTransform x:Name="SpinnerAngle"/></Grid.RenderTransform>
+                        <Ellipse Stroke="#2A3159" StrokeThickness="5"/>
+                        <Path Stroke="#FF7A2F" StrokeThickness="5" StrokeStartLineCap="Round" StrokeEndLineCap="Round"
+                              Data="M 27,2.5 A 24.5,24.5 0 0 1 51.5,27"/>
+                    </Grid>
+                    <TextBlock x:Name="DialogTitle" FontFamily="{StaticResource Display}" FontSize="22" FontWeight="Bold"
+                               TextAlignment="Center" TextWrapping="Wrap" Margin="0,8,0,8"/>
+                    <TextBlock x:Name="DialogText" FontSize="13.5" Foreground="{StaticResource Muted}" TextWrapping="Wrap" LineHeight="20"/>
+                    <UniformGrid x:Name="DialogButtons" Rows="1" Margin="0,20,0,0">
+                        <Button x:Name="DialogCancel" Style="{StaticResource BaseButton}" Margin="0,0,6,0" IsCancel="True"/>
+                        <Button x:Name="DialogOk" Style="{StaticResource PrimaryButton}" Margin="6,0,0,0" IsDefault="True"/>
+                    </UniformGrid>
+                </StackPanel>
+            </Border>
+        </Grid>
+    </Grid>
+</Window>

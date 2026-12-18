@@ -1,0 +1,57 @@
+<Window x:Class="UtilLock.Desktop.UI.BlockModal"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        xmlns:ui="clr-namespace:UtilLock.Desktop.UI"
+        Width="900" Height="700" WindowStyle="None" AllowsTransparency="True" Background="Transparent"
+        ResizeMode="NoResize" ShowInTaskbar="False" ShowActivated="False" Topmost="True" Cursor="Hand"
+        FontFamily="Segoe UI Variable Display, Segoe UI" Foreground="#F6F4FF">
+    <Grid x:Name="Backdrop" Background="#C405060E">
+        <Viewbox StretchDirection="DownOnly" Stretch="Uniform" Margin="20">
+        <Border x:Name="Card" Width="520" CornerRadius="32" BorderThickness="3" Padding="30,8,30,26"
+                HorizontalAlignment="Center" VerticalAlignment="Center" RenderTransformOrigin="0.5,0.5">
+            <Border.Background>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="0.3,1">
+                    <GradientStop Color="#1F2750" Offset="0"/>
+                    <GradientStop Color="#0D1124" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.Background>
+            <Border.BorderBrush>
+                <LinearGradientBrush StartPoint="0,0" EndPoint="1,1">
+                    <GradientStop Color="#FFC857" Offset="0"/>
+                    <GradientStop Color="#FF6A1F" Offset="1"/>
+                </LinearGradientBrush>
+            </Border.BorderBrush>
+            <Border.RenderTransform>
+                <TransformGroup>
+                    <ScaleTransform x:Name="CardScale"/>
+                    <RotateTransform x:Name="CardTilt"/>
+                    <TranslateTransform x:Name="CardMove"/>
+                </TransformGroup>
+            </Border.RenderTransform>
+            <StackPanel>
+                <ui:UliView x:Name="Mascot" Width="300" Height="300" HorizontalAlignment="Center" Idle="False" Talks="False"/>
+                <TextBlock Text="No vas a abrir eso…" FontSize="25" FontWeight="SemiBold" TextAlignment="Center"/>
+                <TextBlock Text="¡No esta vez!" FontSize="52" FontWeight="Black" Foreground="#FF9A4A" TextAlignment="Center"
+                           RenderTransformOrigin="0.5,0.5">
+                    <TextBlock.RenderTransform><ScaleTransform x:Name="HeadlineScale"/></TextBlock.RenderTransform>
+                </TextBlock>
+                <TextBlock x:Name="Reason" Margin="0,6,0,0" FontSize="17" FontWeight="SemiBold" TextAlignment="Center"
+                           TextTrimming="CharacterEllipsis"/>
+                <TextBlock x:Name="Hint" Margin="0,2,0,16" FontSize="13.5" Foreground="#AFB3CC" TextAlignment="Center"
+                           TextWrapping="Wrap"/>
+                <StackPanel x:Name="AlarmPanel" Visibility="Collapsed" Cursor="Arrow">
+                    <Button x:Name="DoPushUps" Style="{StaticResource PrimaryButton}" FontSize="19" Padding="18,15"/>
+                    <TextBlock x:Name="CameraNote" Visibility="Collapsed" Margin="0,10,0,0" FontSize="13" Foreground="#FFC857"
+                               TextAlignment="Center" TextWrapping="Wrap"
+                               Text="Todavía no puedo contarlas: falta conectar tu móvil como cámara. Por ahora usa «solo pruebas»."/>
+                    <Button x:Name="TestOff" Style="{StaticResource BaseButton}" Margin="0,10,0,0" Padding="18,11"
+                            Content="Quitar alarma (solo pruebas)"/>
+                </StackPanel>
+                <Rectangle x:Name="CountdownBar" Height="5" Fill="#FF7A2F" RadiusX="2.5" RadiusY="2.5" RenderTransformOrigin="0.5,0.5">
+                    <Rectangle.RenderTransform><ScaleTransform x:Name="Countdown"/></Rectangle.RenderTransform>
+                </Rectangle>
+            </StackPanel>
+        </Border>
+        </Viewbox>
+    </Grid>
+</Window>

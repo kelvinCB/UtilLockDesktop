@@ -1,0 +1,46 @@
+name: Instalador
+
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  pull_request:
+
+permissions:
+  contents: write
+
+jobs:
+  instalador:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v5
+      - uses: actions/setup-dotnet@v5
+        with:
+          dotnet-version: '9.0.x'
+      - name: Pruebas
+        run: dotnet run --project tests/UtilLockDesktop.Tests
+      - name: Publicar la app con .NET incluido
+        run: dotnet publish src/UtilLockDesktop -c Release -r win-x64 --self-contained true -o publish
+      - name: Instalar Inno Setup
+        run: choco upgrade innosetup -y --no-progress
+      - name: Crear el instalador
+        shell: pwsh
+        run: |
+          $version = ([xml](Get-Content src/UtilLockDesktop/UtilLockDesktop.csproj)).Project.PropertyGroup.Version
+          if ($env:GITHUB_REF_TYPE -eq 'tag' -and $env:GITHUB_REF_NAME -ne "v$version") { throw "La etiqueta no coincide con la version $version" }
+          $compiler = Get-ChildItem "${env:ProgramFiles(x86)}\Inno Setup *\ISCC.exe", "$env:ProgramFiles\Inno Setup *\ISCC.exe" -ErrorAction SilentlyContinue | Select-Object -Last 1
+          & $compiler.FullName "/DAppVersion=$version" installer\UtilLock.iss
+          if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE }
+      - name: Instalar, arrancar y desinstalar de verdad
+        shell: powershell
+        run: ./installer/probar.ps1
+      - uses: actions/upload-artifact@v4
+        with:
+          name: instalador
+          path: dist/*.exe
+      - name: Publicar la descarga
+        if: startsWith(github.ref, 'refs/tags/v')
+        shell: pwsh
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: gh release create $env:GITHUB_REF_NAME (Get-ChildItem dist/*.exe).FullName --title "UtilLock $env:GITHUB_REF_NAME" --notes-file installer/notas.md

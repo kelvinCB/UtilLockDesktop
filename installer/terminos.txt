@@ -1,0 +1,58 @@
+﻿TÉRMINOS Y CONDICIONES DE USO DE UTILLOCK PARA WINDOWS
+Última actualización: 18 de diciembre de 2026
+
+Al instalar o usar UtilLock aceptas estas condiciones. Si no las aceptas, no lo instales.
+
+1. QUÉ ES
+UtilLock ("la app") es una herramienta gratuita que ayuda a quien la instala a evitar sitios para
+adultos y otras páginas que elija. La publica kelvinCB en https://github.com/kelvinCB/UtilLockDesktop.
+
+2. PRECIO Y LICENCIA
+La app es gratis. Puedes instalarla y usarla en tus equipos, para uso personal o profesional, y
+compartir el instalador sin modificarlo y sin cobrar por él. No puedes venderla. El nombre UtilLock
+y el personaje Uli no se pueden usar en otros productos sin permiso.
+
+3. QUIÉN PUEDE INSTALARLA
+Instálala solo en un equipo tuyo o para el que tengas autorización. No la uses para vigilar o
+restringir a otra persona sin que lo sepa. Si eres menor de edad, necesitas el permiso de tu padre,
+madre o tutor.
+
+4. QUÉ HACE EN TU EQUIPO
+Solo cuando activas la protección:
+- Lee la barra de direcciones y el título de las ventanas de tus navegadores, y cierra o minimiza
+  las que coinciden con tus palabras o sitios. Puedes perder lo que no hayas guardado en esa pestaña.
+- Con tu permiso de administrador, modifica el archivo hosts y las políticas de Chrome, Edge, Brave
+  y Firefox.
+- Solo si activas el filtro DNS familiar, cambia el DNS de tus redes a Cloudflare 1.1.1.3.
+- Arranca al iniciar sesión.
+Al desactivar la protección o desinstalar la app se deshacen esos cambios.
+
+5. ALARMA SONORA: CUIDA TUS OÍDOS
+La alarma sube el volumen al máximo (al 50 % si Windows detecta auriculares) y suena muy fuerte
+hasta que la apagas o pasan 15 minutos. La detección de auriculares puede fallar. No la uses con
+auriculares puestos, ni donde un ruido repentino pueda causar daño o molestias a alguien.
+
+6. EJERCICIO FÍSICO
+La app puede pedirte hacer flexiones. Hazlas solo si tu salud lo permite; si sientes dolor, mareo o
+dificultad para respirar, para. Ante la duda, consulta a un profesional sanitario.
+
+7. PRIVACIDAD
+No hay cuentas, anuncios ni telemetría, y la app no envía tus datos a quien la publica. Guarda en tu
+equipo tus listas y el número de bloqueos del día; no guarda un historial de las páginas que visitas.
+Si activas el filtro DNS familiar, tus consultas DNS van a Cloudflare, según su política de
+privacidad. La descarga desde GitHub se rige por las condiciones de GitHub.
+
+8. LO QUE NO GARANTIZA
+Ningún bloqueador es infalible. La app puede no bloquear algunos contenidos o bloquear páginas
+legítimas, y quien administra el equipo puede saltársela. No sustituye la supervisión de menores
+ni la ayuda profesional ante una conducta compulsiva.
+
+9. SIN GARANTÍA Y RESPONSABILIDAD
+La app se ofrece "tal cual", sin garantías de ningún tipo. En la medida en que la ley lo permita,
+quien la publica no responde de daños, pérdida de datos o perjuicios derivados de su uso o de no
+poder usarla. Esto no limita los derechos que la ley te reconozca como consumidor ni la
+responsabilidad que la ley no permita excluir.
+
+10. CAMBIOS Y CONTACTO
+Estas condiciones pueden cambiar en versiones nuevas; se mostrarán al instalarlas. Para dudas o
+problemas, abre una incidencia en https://github.com/kelvinCB/UtilLockDesktop/issues.
