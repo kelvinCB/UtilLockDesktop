@@ -218,6 +218,17 @@ internal static class Preview
         }
     }
 
+    /// <summary>
+    /// A click made through automation only queues: wait until the window has handled it, then give
+    /// it time to move. A fixed pause alone is too short on a slow machine.
+    /// </summary>
+    private static async Task Clicked(int milliseconds)
+    {
+        await System.Windows.Application.Current.Dispatcher.InvokeAsync(static () => { },
+            System.Windows.Threading.DispatcherPriority.Input);
+        await Task.Delay(milliseconds);
+    }
+
     public static async Task<bool> RunAsync(string directory)
     {
         Directory.CreateDirectory(directory);
@@ -239,7 +250,7 @@ internal static class Preview
         {
             var peer = new ButtonAutomationPeer(Find<System.Windows.Controls.Button>(name));
             ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
-            await Task.Delay(250);
+            await Clicked(250);
         }
         async Task Shot(string file, Window? target = null)
         {
@@ -290,7 +301,7 @@ internal static class Preview
         {
             var peer = new ButtonAutomationPeer((System.Windows.Controls.Button)modal.FindName(name)!);
             ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
-            await Task.Delay(300);
+            await Clicked(300);
         }
         modal.Close();
         await Click("Toggle");
@@ -313,7 +324,7 @@ internal static class Preview
         {
             var peer = new ButtonAutomationPeer((System.Windows.Controls.Button)from.FindName(name)!);
             ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
-            await Task.Delay(300);
+            await Clicked(300);
         }
 
         // "Haz 5 push-ups" opens the counter. Without a camera the alarm goes on.
@@ -367,14 +378,14 @@ internal static class Preview
         var before = words.Children.Count;
         var chip = (System.Windows.Controls.Button)((StackPanel)((Border)words.Children[0]).Child).Children[1];
         ((IInvokeProvider)new ButtonAutomationPeer(chip).GetPattern(PatternInterface.Invoke)).Invoke();
-        await Task.Delay(300);
+        await Clicked(300);
         await ExpectTitle("2 push-ups para quitar la palabra", "quitar una palabra las pide");
         await Click("DialogCancel");
         Expect(words.Children.Count == before, "sin hacerlas la palabra sigue");
         var adult = Find<System.Windows.Controls.CheckBox>("AdultList");
         ((IToggleProvider)new CheckBoxAutomationPeer(adult).GetPattern(PatternInterface.Toggle)).Toggle();
         adult.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
-        await Task.Delay(300);
+        await Clicked(300);
         await Click("DialogCancel");
         Expect(adult.IsChecked == true, "quitar la lista de adultos también");
         await Click("Toggle");
