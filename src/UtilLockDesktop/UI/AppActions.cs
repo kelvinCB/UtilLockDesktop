@@ -22,6 +22,10 @@ internal interface IAppActions
     void CountBlock();
     /// <summary>Rings until disposed.</summary>
     IDisposable StartAlarm();
+    /// <summary>The camera for one visit to the push-up counter.</summary>
+    ICameraFeed CreateCamera();
+    /// <summary>Push-ups it costs to weaken an active protection; 0 when it is free.</summary>
+    int StopReps { get; }
 }
 
 internal sealed class SystemActions : IAppActions
@@ -42,6 +46,8 @@ internal sealed class SystemActions : IAppActions
     public void SetAutostart(bool enabled) => Autostart.Set(enabled);
 
     public IDisposable StartAlarm() => new PushUpAlarm();
+    public ICameraFeed CreateCamera() => new CameraFeed();
+    public int StopReps => StopRules.Required;
 
     public IDisposable StartWatcher(BlockRules rules, Action<string> blocked)
     {

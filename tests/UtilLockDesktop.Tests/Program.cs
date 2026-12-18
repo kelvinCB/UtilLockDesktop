@@ -76,6 +76,7 @@ var samples = Enumerable.Range(0, AlarmRules.SampleRate).Select(i => BitConverte
 Check(samples.Max() > 29000 && samples[AlarmRules.SampleRate / 4 - 100] == 0, "fuerte y con huecos entre pitidos");
 
 MasPruebas.Run(Check);
+PushUpTests.Run(Check);
 
 Console.WriteLine($"{total - failures}/{total} pruebas correctas");
 return failures == 0 ? 0 : 1;

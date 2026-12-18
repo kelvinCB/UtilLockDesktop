@@ -6,6 +6,7 @@ using System.Windows.Media;
 using System.Windows.Media.Animation;
 using System.Windows.Threading;
 using UtilLock.Desktop.Core;
+using UtilLock.Desktop.Platform;
 using Forms = System.Windows.Forms;
 
 namespace UtilLock.Desktop.UI;
@@ -13,7 +14,7 @@ namespace UtilLock.Desktop.UI;
 /// <summary>
 /// The fun "not this time" card over a dimmed screen. It never takes the keyboard: the watcher is
 /// still sending Ctrl+W to the browser while this appears. With the alarm ringing it stays until
-/// the alarm is switched off.
+/// the alarm is switched off: by doing the push-ups, or with the test button.
 /// </summary>
 public partial class BlockModal : Window
 {
@@ -29,17 +30,26 @@ public partial class BlockModal : Window
     private readonly DispatcherTimer _taunt = new() { Interval = TimeSpan.FromSeconds(5) };
     /// <summary>The alarm cannot ring for ever, whatever happens (as on Android).</summary>
     private readonly DispatcherTimer _limit = new() { Interval = TimeSpan.FromMinutes(15) };
-    private IDisposable? _alarm;
+    private readonly Func<IDisposable> _startAlarm;
+    private readonly Func<ICameraFeed> _camera;
+    private IDisposable? _sound;
+    private PushUpWindow? _counter;
 
-    public bool Ringing => _alarm is not null;
+    /// <summary>
+    /// An alarm is waiting to be switched off. It can be quiet for the moment: the counter silences
+    /// it while the camera sees the person.
+    /// </summary>
+    public bool Ringing { get; private set; }
 
     [DllImport("user32.dll")] private static extern int GetWindowLong(nint window, int index);
     [DllImport("user32.dll")] private static extern int SetWindowLong(nint window, int index, int value);
     [DllImport("user32.dll")] private static extern nint GetForegroundWindow();
     [DllImport("user32.dll")] private static extern bool SetWindowPos(nint window, nint after, int x, int y, int width, int height, uint flags);
 
-    public BlockModal()
+    internal BlockModal(Func<IDisposable> startAlarm, Func<ICameraFeed> camera)
     {
+        _startAlarm = startAlarm;
+        _camera = camera;
         InitializeComponent();
         SourceInitialized += (_, _) =>
         {
@@ -51,7 +61,7 @@ public partial class BlockModal : Window
         _taunt.Tick += (_, _) => Play();
         MouseLeftButtonDown += (_, _) => { if (!Ringing) Dismiss(); };
         DoPushUps.Content = $"Haz {AlarmRules.Reps} push-ups";
-        DoPushUps.Click += (_, _) => CameraNote.Visibility = Visibility.Visible;
+        DoPushUps.Click += (_, _) => CountPushUps();
         TestOff.Click += (_, _) => Silence();
     }
 
@@ -67,11 +77,12 @@ public partial class BlockModal : Window
     }
 
     /// <summary>The card with the alarm: it rings until it is switched off.</summary>
-    public void Ring(string reason, string hint, Func<IDisposable> startAlarm)
+    public void Ring(string reason, string hint)
     {
         Reason.Text = reason;
         if (Ringing) return;
-        _alarm = startAlarm();
+        Ringing = true;
+        Sound(true);
         ShowAlarmControls(true);
         Hint.Text = hint;
         Open();
@@ -82,16 +93,51 @@ public partial class BlockModal : Window
     /// <summary>Stops the alarm, if any, and closes the card.</summary>
     public void Silence()
     {
-        _alarm?.Dispose();
-        _alarm = null;
+        Ringing = false;
+        _sound?.Dispose();
+        _sound = null;
+        _counter?.Close();
         Dismiss();
+    }
+
+    private void Sound(bool on)
+    {
+        if (!Ringing) return;
+        if (on) _sound ??= _startAlarm();
+        else
+        {
+            _sound?.Dispose();
+            _sound = null;
+        }
+    }
+
+    /// <summary>The card gives way to the counter, which takes over the alarm until it is closed.</summary>
+    private void CountPushUps()
+    {
+        if (_counter is not null) return;
+        _taunt.Stop();
+        Hide();
+        var counter = _counter = new PushUpWindow(_camera(), AlarmRules.Reps, Sound);
+        counter.Closed += (_, _) =>
+        {
+            _counter = null;
+            if (!Ringing) return;
+            if (counter.Completed || counter.Skipped) Silence();
+            else
+            {
+                // Left half way: the alarm is still on.
+                Sound(true);
+                Open();
+                _taunt.Start();
+            }
+        };
+        counter.Show();
     }
 
     private void ShowAlarmControls(bool alarm)
     {
         AlarmPanel.Visibility = alarm ? Visibility.Visible : Visibility.Collapsed;
         CountdownBar.Visibility = alarm ? Visibility.Collapsed : Visibility.Visible;
-        CameraNote.Visibility = Visibility.Collapsed;
         Mascot.Width = Mascot.Height = alarm ? 250 : 300;
         Cursor = alarm ? System.Windows.Input.Cursors.Arrow : System.Windows.Input.Cursors.Hand;
     }

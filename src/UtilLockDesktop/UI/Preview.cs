@@ -1,10 +1,13 @@
+using System.Text.Json;
 using System.Windows;
+using Microsoft.Web.WebView2.Core;
 using System.Windows.Automation.Peers;
 using System.Windows.Automation.Provider;
 using System.Windows.Controls;
 using System.Windows.Media;
 using System.Windows.Media.Imaging;
 using UtilLock.Desktop.Core;
+using UtilLock.Desktop.Platform;
 
 namespace UtilLock.Desktop.UI;
 
@@ -49,6 +52,10 @@ internal static class Preview
             Alarms++;
             return new Released(() => Alarms--);
         }
+        /// <summary>The camera of the counter that is open; the preview never switches a real one on.</summary>
+        public FakeCamera Camera { get; private set; } = new();
+        public ICameraFeed CreateCamera() => Camera = new FakeCamera();
+        public int StopReps { get; set; }
 
         private sealed class Released(Action release) : IDisposable
         {
@@ -58,6 +65,47 @@ internal static class Preview
         private sealed class Nothing : IDisposable
         {
             public void Dispose() { }
+        }
+    }
+
+    /// <summary>Plays the part of the camera: the preview says where the shoulders are.</summary>
+    private sealed class FakeCamera : ICameraFeed
+    {
+        public UIElement View { get; } = new Border { Child = new TextBlock
+        {
+            Text = "(aquí va la cámara)",
+            Foreground = System.Windows.Media.Brushes.Gray,
+            HorizontalAlignment = System.Windows.HorizontalAlignment.Center,
+            VerticalAlignment = VerticalAlignment.Center,
+        } };
+        public event Action<CameraStatus>? Status;
+        public event Action<PoseFrame>? Frame;
+        public CameraCard? Card { get; private set; }
+        public bool Off { get; private set; }
+
+        public Task StartAsync() => Task.CompletedTask;
+        public void Show(bool highlight, CameraCard? card) => Card = card;
+        public void NextCamera() { }
+        public void Dispose() => Off = true;
+
+        public void Say(CameraState state) => Status?.Invoke(new(state, "Cámara de prueba", 1));
+
+        /// <summary>A person with the hands on the floor and the shoulders at height y (of 480 px).</summary>
+        public async Task See(float y, int milliseconds)
+        {
+            var frame = new PoseFrame(true,
+                new FrontPose(new Landmark(300, y, 1), new Landmark(556, y, 1), HandsInView: true),
+                new Landmark(250, 440, 1), new Landmark(606, 440, 1));
+            for (var until = Environment.TickCount64 + milliseconds; Environment.TickCount64 < until;)
+            {
+                Frame?.Invoke(frame);
+                await Task.Delay(80);
+            }
+        }
+
+        public async Task PushUp()
+        {
+            foreach (var (y, time) in new[] { (260f, 150), (330f, 300), (260f, 150), (200f, 600) }) await See(y, time);
         }
     }
 
@@ -82,6 +130,92 @@ internal static class Preview
         var modal = System.Windows.Application.Current.Windows.OfType<BlockModal>().SingleOrDefault();
         File.WriteAllText(resultPath, $"bloqueos={blocks} modal={modal is not null}");
         return modal is not null;
+    }
+
+    /// <summary>
+    /// The real camera page inside the real counter window, off the screen, with the browser's pretend
+    /// camera (a test pattern, or none at all). Checks that the detector loads and runs on this
+    /// computer and that the page cannot reach the internet. No real camera is switched on.
+    /// </summary>
+    public static async Task<bool> CameraAsync(string directory)
+    {
+        Directory.CreateDirectory(directory);
+        var log = new List<string>();
+        var passed = true;
+        BlockModal.Offset = OffScreen;
+        void Expect(bool condition, string what)
+        {
+            passed &= condition;
+            log.Add((condition ? "ok    " : "FALLA ") + what);
+        }
+        static async Task<bool> Until(Func<bool> condition, int seconds)
+        {
+            for (var i = 0; i < seconds * 10 && !condition(); i++) await Task.Delay(100);
+            return condition();
+        }
+
+        foreach (var cameras in new[] { 0, 1 })
+        {
+            var feed = new CameraFeed(Path.Combine(directory, $"navegador-{cameras}"),
+                $"--use-fake-device-for-media-stream=device-count={cameras}");
+            var statuses = new List<CameraStatus>();
+            var frames = 0;
+            var sound = false;
+            var window = new PushUpWindow(feed, AlarmRules.Reps, on => sound = on);
+            feed.Status += statuses.Add;
+            long readyAt = 0, firstFrameAt = 0;
+            feed.Status += s => { if (s.State == CameraState.Ready && readyAt == 0) readyAt = Environment.TickCount64; };
+            feed.Frame += _ => { if (frames++ == 0) firstFrameAt = Environment.TickCount64; };
+            window.Show();
+            var guide = (TextBlock)window.FindName("Guide")!;
+
+            var wanted = cameras == 0 ? CameraState.NoCamera : CameraState.Ready;
+            Expect(await Until(() => statuses.Any(s => s.State == wanted), 60), $"con {cameras} cámaras llega a «{wanted}»");
+            log.Add("      estados: " + string.Join(" | ", statuses.Select(s => $"{s.State} {s.Detail}".Trim()).Distinct()));
+            if (cameras == 0)
+            {
+                await Task.Delay(2000);
+                Expect(guide.Text == "No encuentro ninguna cámara" && sound, "lo dice y la alarma suena");
+                Save(window, Path.Combine(directory, "sin-camara.png"));
+            }
+            else
+            {
+                Expect(await Until(() => frames >= 1, 60), "el detector analiza imágenes");
+                log.Add($"      primera imagen analizada {firstFrameAt - readyAt} ms después de «Ready»");
+                await Task.Delay(400);
+                await Capture(feed, Path.Combine(directory, "cuenta-atras.png"));
+                Expect(await Evaluate(feed, "document.getElementById('overlay').hidden ? '' : document.getElementById('overlay-title').textContent")
+                    == "¡Prepárate!", "la cuenta atrás se ve sobre la cámara");
+                var before = frames;
+                await Task.Delay(5000);
+                log.Add($"      {(frames - before) / 5.0:0.#} imágenes analizadas por segundo");
+                Expect(frames - before >= 25, "a buen ritmo");
+                Expect(guide.Text == "Muéstrame tus hombros" && sound, "sin nadie delante pide los hombros y suena");
+                await Capture(feed, Path.Combine(directory, "camara.png"));
+                Save(window, Path.Combine(directory, "ventana.png"));
+
+                Expect(await Evaluate(feed, "fetch('https://example.com/').then(() => 'sale', () => 'bloqueado')") == "bloqueado",
+                    "la página no puede salir a internet");
+            }
+            window.Close();
+        }
+
+        File.WriteAllLines(Path.Combine(directory, "resultado.txt"), log);
+        return passed;
+
+        static async Task<string?> Evaluate(CameraFeed feed, string expression)
+        {
+            var reply = await feed.Core!.CallDevToolsProtocolMethodAsync("Runtime.evaluate",
+                JsonSerializer.Serialize(new { expression, awaitPromise = true, returnByValue = true }));
+            using var result = JsonDocument.Parse(reply);
+            return result.RootElement.GetProperty("result").GetProperty("value").GetString();
+        }
+
+        static async Task Capture(CameraFeed feed, string path)
+        {
+            await using var file = File.Create(path);
+            await feed.Core!.CapturePreviewAsync(CoreWebView2CapturePreviewImageFormat.Png, file);
+        }
     }
 
     public static async Task<bool> RunAsync(string directory)
@@ -158,14 +292,95 @@ internal static class Preview
             ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
             await Task.Delay(300);
         }
-        await Press("DoPushUps");
-        Expect(modal.Ringing && ((TextBlock)modal.FindName("CameraNote")!).Visibility == Visibility.Visible,
-            "sin cámara la alarma sigue y lo explica");
         modal.Close();
         await Click("Toggle");
         Expect(modal.IsVisible && modal.Ringing && headline.Text == "Estás protegido", "con la alarma no se cierra ni se desactiva");
-        await Press("TestOff");
-        Expect(!modal.IsVisible && actions.Alarms == 0, "el botón de pruebas la apaga");
+        static PushUpWindow? Counter() => System.Windows.Application.Current.Windows.OfType<PushUpWindow>().SingleOrDefault();
+        static string Text(Window from, string name) => ((TextBlock)from.FindName(name)!).Text;
+        async Task PressIn(Window from, string name)
+        {
+            var peer = new ButtonAutomationPeer((System.Windows.Controls.Button)from.FindName(name)!);
+            ((IInvokeProvider)peer.GetPattern(PatternInterface.Invoke)).Invoke();
+            await Task.Delay(300);
+        }
+
+        // "Haz 5 push-ups" opens the counter. Without a camera the alarm goes on.
+        await Press("DoPushUps");
+        var counter = Counter()!;
+        Expect(counter is not null && !modal.IsVisible, "«Haz 5 push-ups» abre el contador");
+        actions.Camera.Say(CameraState.NoCamera);
+        await Task.Delay(1900);
+        Expect(actions.Alarms == 1 && Text(counter!, "Guide") == "No encuentro ninguna cámara", "sin cámara la alarma sigue y lo explica");
+        await Shot("8-sin-camara.png", counter);
+        var first = actions.Camera;
+        await PressIn(counter!, "Back");
+        Expect(Counter() is null && first.Off && modal.IsVisible && actions.Alarms == 1, "volver apaga la cámara y la alarma sigue");
+
+        await Press("DoPushUps");
+        counter = Counter()!;
+        var camera = actions.Camera;
+        camera.Say(CameraState.Ready);
+        await camera.See(200, 1000);
+        Expect(actions.Alarms == 0 && camera.Card?.Title == "¡Prepárate!", "con persona delante se calla y hay cuenta atrás");
+        await camera.See(200, 3600);
+        Expect(actions.Alarms == 0 && Text(counter, "Guide") == "Baja", "pide bajar");
+        await camera.See(330, 500);
+        Save(counter, Path.Combine(directory, "9-contando.png"));
+        Expect(Text(counter, "Guide") == "¡Sube!", "abajo pide subir");
+        await camera.See(200, 700);
+        Expect(Text(counter, "Counter") == "Push-ups: 1 / 5", "cuenta la primera");
+        await Task.Delay(2000);
+        Expect(actions.Alarms == 1, "si te vas, vuelve a sonar");
+        await camera.See(200, 1200);
+        for (var i = 0; i < 4; i++) await camera.PushUp();
+        Expect(Text(counter, "Counter") == "Push-ups: 5 / 5" && camera.Card?.Title == "¡Listo!", "cinco terminan");
+        Save(counter, Path.Combine(directory, "10-listo.png"));
+        await Task.Delay(1900);
+        Expect(Counter() is null && camera.Off && !modal.IsVisible && !modal.Ringing && actions.Alarms == 0,
+            "las cinco flexiones apagan la alarma");
+
+        await Click("TestAlarm");
+        await Press("DoPushUps");
+        await PressIn(Counter()!, "TestOff");
+        Expect(Counter() is null && !modal.IsVisible && !modal.Ringing && actions.Alarms == 0,
+            "«solo pruebas» también funciona desde el contador");
+
+        // The rule for getting out, switched on only for this test, with 2 instead of 100.
+        actions.StopReps = 2;
+        await Click("Toggle");
+        Expect(Text(window, "DialogTitle") == "2 push-ups para desactivar", "desactivar pide las flexiones");
+        await Click("DialogOk");
+        await PressIn(Counter()!, "Back");
+        Expect(Counter() is null && headline.Text == "Estás protegido", "cancelar deja la protección");
+        var before = words.Children.Count;
+        var chip = (System.Windows.Controls.Button)((StackPanel)((Border)words.Children[0]).Child).Children[1];
+        ((IInvokeProvider)new ButtonAutomationPeer(chip).GetPattern(PatternInterface.Invoke)).Invoke();
+        await Task.Delay(300);
+        Expect(Text(window, "DialogTitle") == "2 push-ups para quitar la palabra", "quitar una palabra las pide");
+        await Click("DialogCancel");
+        Expect(words.Children.Count == before, "sin hacerlas la palabra sigue");
+        var adult = Find<System.Windows.Controls.CheckBox>("AdultList");
+        ((IToggleProvider)new CheckBoxAutomationPeer(adult).GetPattern(PatternInterface.Toggle)).Toggle();
+        adult.RaiseEvent(new RoutedEventArgs(System.Windows.Controls.Primitives.ButtonBase.ClickEvent));
+        await Task.Delay(300);
+        await Click("DialogCancel");
+        Expect(adult.IsChecked == true, "quitar la lista de adultos también");
+        await Click("Toggle");
+        await Click("DialogOk");
+        counter = Counter()!;
+        camera = actions.Camera;
+        camera.Say(CameraState.Ready);
+        await camera.See(200, 4600);
+        Expect(actions.Alarms == 0, "este contador no tiene alarma");
+        Save(counter, Path.Combine(directory, "11-para-desactivar.png"));
+        for (var i = 0; i < 2; i++) await camera.PushUp();
+        await Task.Delay(2000);
+        Expect(Counter() is null && headline.Text == "Uli espera tu señal", "hechas las flexiones, desactiva");
+        actions.StopReps = 0;
+        await Click("Toggle");
+        await Click("DialogOk");
+        await Task.Delay(1500);
+        Expect(headline.Text == "Estás protegido", "vuelve a activarse");
 
         await Task.Delay(1600);
         window.OnBlocked("sitio «reddit.com»");

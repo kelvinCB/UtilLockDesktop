@@ -41,9 +41,6 @@
                            TextWrapping="Wrap"/>
                 <StackPanel x:Name="AlarmPanel" Visibility="Collapsed" Cursor="Arrow">
                     <Button x:Name="DoPushUps" Style="{StaticResource PrimaryButton}" FontSize="19" Padding="18,15"/>
-                    <TextBlock x:Name="CameraNote" Visibility="Collapsed" Margin="0,10,0,0" FontSize="13" Foreground="#FFC857"
-                               TextAlignment="Center" TextWrapping="Wrap"
-                               Text="Todavía no puedo contarlas: falta conectar tu móvil como cámara. Por ahora usa «solo pruebas»."/>
                     <Button x:Name="TestOff" Style="{StaticResource BaseButton}" Margin="0,10,0,0" Padding="18,11"
                             Content="Quitar alarma (solo pruebas)"/>
                 </StackPanel>

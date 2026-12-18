@@ -1,0 +1,58 @@
+<Window x:Class="UtilLock.Desktop.UI.PushUpWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="UtilLock: push-ups" Width="1060" Height="810" MinWidth="820" MinHeight="620"
+        Icon="pack://application:,,,/UtilLockDesktop;component/Assets/utillock.ico"
+        WindowStartupLocation="CenterScreen" Background="#0A0D1C" UseLayoutRounding="True"
+        FontFamily="Segoe UI Variable Display, Segoe UI" Foreground="#F6F4FF">
+    <Grid Background="#0A0D1C">
+    <Grid Margin="18">
+        <Grid.RowDefinitions>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="*"/>
+            <RowDefinition Height="Auto"/>
+            <RowDefinition Height="Auto"/>
+        </Grid.RowDefinitions>
+
+        <!-- Big enough to read from the floor. -->
+        <Border Style="{StaticResource CardBorder}" Padding="16,8">
+            <TextBlock x:Name="Counter" FontSize="54" FontWeight="Black" TextAlignment="Center"/>
+        </Border>
+
+        <Grid Grid.Row="1" Margin="0,14">
+            <Grid.ColumnDefinitions>
+                <ColumnDefinition Width="*"/>
+                <ColumnDefinition Width="Auto"/>
+            </Grid.ColumnDefinitions>
+            <!-- Nothing can be drawn on top of the camera (WebView2), so everything else sits around it. -->
+            <Border Background="#05060E" BorderBrush="{StaticResource CardStroke}" BorderThickness="1">
+                <ContentControl x:Name="CameraHost" Focusable="False"
+                                HorizontalContentAlignment="Stretch" VerticalContentAlignment="Stretch"/>
+            </Border>
+            <!-- Depth: fills from the top as the shoulders go down, turns blue once it counts. -->
+            <Border x:Name="DepthTrack" Grid.Column="1" Width="30" Margin="14,0,0,0" CornerRadius="12" Background="#1F2547"
+                    AutomationProperties.Name="Profundidad">
+                <Border x:Name="DepthFill" Height="0" VerticalAlignment="Top" CornerRadius="12" Background="#FF9A1F"/>
+            </Border>
+        </Grid>
+
+        <Border Grid.Row="2" Style="{StaticResource CardBorder}" Padding="20,12">
+            <StackPanel>
+                <TextBlock x:Name="Guide" FontSize="34" FontWeight="Black" Foreground="#FF9A1F" TextAlignment="Center" TextWrapping="Wrap"/>
+                <TextBlock x:Name="Hint" Margin="0,4,0,0" FontSize="17" Foreground="{StaticResource Muted}"
+                           TextAlignment="Center" TextWrapping="Wrap"/>
+                <TextBlock x:Name="Diagnostics" Margin="0,6,0,0" FontSize="11" Foreground="{StaticResource Faint}"
+                           TextAlignment="Center" TextTrimming="CharacterEllipsis"/>
+            </StackPanel>
+        </Border>
+
+        <StackPanel Grid.Row="3" Orientation="Horizontal" HorizontalAlignment="Center" Margin="0,14,0,0">
+            <Button x:Name="Back" Style="{StaticResource BaseButton}" Margin="6,0" IsCancel="True"/>
+            <Button x:Name="OtherCamera" Style="{StaticResource BaseButton}" Margin="6,0" Content="Cambiar cámara"
+                    Visibility="Collapsed"/>
+            <Button x:Name="TestOff" Style="{StaticResource BaseButton}" Margin="6,0" Content="Quitar alarma (solo pruebas)"
+                    Visibility="Collapsed"/>
+        </StackPanel>
+    </Grid>
+    </Grid>
+</Window>

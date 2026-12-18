@@ -23,6 +23,7 @@ public partial class MainWindow : Window
     private readonly HashSet<string> _shownWords = [], _shownSites = [];
     private IDisposable? _watcher;
     private BlockModal? _modal;
+    private PushUpWindow? _earning;
     private TaskCompletionSource<bool>? _dialog;
     private bool _reveal, _busy, _exiting, _rendered;
     private bool? _pulsing;
@@ -36,8 +37,10 @@ public partial class MainWindow : Window
 
         AdultList.IsChecked = _config.BlockAdultList;
         FamilyDns.IsChecked = _config.FamilyDns;
-        AdultList.Click += (_, _) => { _config.BlockAdultList = AdultList.IsChecked == true; Changed(); };
-        FamilyDns.Click += (_, _) => { _config.FamilyDns = FamilyDns.IsChecked == true; Changed(); };
+        AdultList.Click += async (_, _) => await SwitchFilterAsync(AdultList, "quitar la lista de adultos",
+            on => _config.BlockAdultList = on);
+        FamilyDns.Click += async (_, _) => await SwitchFilterAsync(FamilyDns, "quitar el filtro DNS",
+            on => _config.FamilyDns = on);
         Toggle.Click += async (_, _) => await (_config.Enabled ? DeactivateAsync() : ActivateAsync());
         Reapply.Click += async (_, _) => await ApplySystemAsync();
         Eye.Click += (_, _) => Reveal(!_reveal);
@@ -46,7 +49,7 @@ public partial class MainWindow : Window
         WordInput.KeyDown += (_, e) => { if (e.Key == Key.Enter) { SubmitWord(); e.Handled = true; } };
         SiteInput.KeyDown += (_, e) => { if (e.Key == Key.Enter) { SubmitSite(); e.Handled = true; } };
         TestAlarm.Click += (_, _) => Modal.Ring("Prueba de la alarma",
-            "Así suena cuando caes en una palabra prohibida.", _actions.StartAlarm);
+            "Así suena cuando caes en una palabra prohibida.");
         DialogOk.Click += (_, _) => CloseDialog(true);
         DialogCancel.Click += (_, _) => CloseDialog(false);
         IsVisibleChanged += (_, _) => Animate();
@@ -193,9 +196,59 @@ public partial class MainWindow : Window
         Changed();
     }
 
-    private void RemoveWord(string word) { _config.Keywords.Remove(word); Changed(); }
+    private async void RemoveWord(string word)
+    {
+        if (!await EarnAsync("quitar la palabra")) return;
+        _config.Keywords.Remove(word);
+        Changed();
+    }
 
-    private void RemoveSite(string site) { _config.Domains.Remove(site); Changed(); }
+    private async void RemoveSite(string site)
+    {
+        if (!await EarnAsync("quitar el sitio")) return;
+        _config.Domains.Remove(site);
+        Changed();
+    }
+
+    /// <summary>Switching a filter on is free; switching it off weakens the protection.</summary>
+    private async Task SwitchFilterAsync(System.Windows.Controls.CheckBox filter, string what, Action<bool> set)
+    {
+        var on = filter.IsChecked == true;
+        if (!on && !await EarnAsync(what))
+        {
+            filter.IsChecked = true;
+            return;
+        }
+        set(on);
+        Changed();
+    }
+
+    /// <summary>
+    /// Before anything that weakens an active protection: the push-ups, when that rule is switched
+    /// on. True when the person may go ahead.
+    /// </summary>
+    private async Task<bool> EarnAsync(string what)
+    {
+        var reps = _actions.StopReps;
+        if (!_config.Enabled || reps <= 0) return true;
+        if (_earning is not null)
+        {
+            _earning.Activate();
+            return false;
+        }
+        if (!await AskAsync($"{reps} push-ups para {what}",
+                "La protección sigue activa hasta que las termines.", "Empezar", "Cancelar")) return false;
+
+        var closed = new TaskCompletionSource<bool>();
+        var counter = _earning = new PushUpWindow(_actions.CreateCamera(), reps, sound: null);
+        counter.Closed += (_, _) =>
+        {
+            _earning = null;
+            closed.SetResult(counter.Completed);
+        };
+        counter.Show();
+        return await closed.Task;
+    }
 
     private void Reveal(bool reveal)
     {
@@ -231,6 +284,7 @@ public partial class MainWindow : Window
     private async Task DeactivateAsync()
     {
         if (_modal?.Ringing == true) return;
+        if (!await EarnAsync("desactivar")) return;
         if (_actions.HasSystemChanges())
         {
             ShowBusy("Quitando el bloqueo", "Acepta el permiso de administrador de Windows.");
@@ -282,12 +336,16 @@ public partial class MainWindow : Window
         // The hidden word must not show up on the sign either.
         var shown = reason.StartsWith("palabra", StringComparison.Ordinal) ? "Palabra prohibida" : reason;
         if (AlarmRules.Rings(reason))
-            Modal.Ring(shown, $"Haz {AlarmRules.Reps} push-ups para apagar la alarma y salir.", _actions.StartAlarm);
+        {
+            // The alarm needs the camera that the other counter may be using.
+            _earning?.Close();
+            Modal.Ring(shown, $"Haz {AlarmRules.Reps} push-ups para apagar la alarma y salir.");
+        }
         else
             Modal.Announce(shown);
     }
 
-    private BlockModal Modal => _modal ??= new BlockModal();
+    private BlockModal Modal => _modal ??= new BlockModal(_actions.StartAlarm, _actions.CreateCamera);
 
     // ---- dialogs ----
 
@@ -497,8 +555,13 @@ public partial class MainWindow : Window
         if (_config.Enabled)
         {
             ShowFromTray();
-            if (_busy || !await AskAsync("¿Salir de UtilLock?",
-                    "Las palabras dejan de vigilarse hasta que vuelvas a abrirlo.", "Salir", "Quedarme"))
+            if (_busy) return;
+            if (_actions.StopReps > 0)
+            {
+                if (!await EarnAsync("salir")) return;
+            }
+            else if (!await AskAsync("¿Salir de UtilLock?",
+                         "Las palabras dejan de vigilarse hasta que vuelvas a abrirlo.", "Salir", "Quedarme"))
                 return;
         }
         _exiting = true;
@@ -521,6 +584,7 @@ public partial class MainWindow : Window
     protected override void OnClosed(EventArgs e)
     {
         _watcher?.Dispose();
+        _earning?.Close();
         _modal?.Silence();
         _modal?.Close();
         base.OnClosed(e);

@@ -23,6 +23,8 @@ internal static class Program
             ["--ui-watch-test", var configPath, var seconds, var resultPath] => RunDesignAid(
                 Path.GetDirectoryName(Path.GetFullPath(resultPath))!,
                 () => Preview.WatchAsync(configPath, int.Parse(seconds), resultPath)),
+            // Test aid: the real camera page with the browser's pretend camera; no real camera is used.
+            ["--camera-test", var directory] => RunDesignAid(directory, () => Preview.CameraAsync(directory)),
             // Test aid: watch browsers with the given rules for some seconds, without touching the system.
             ["--watch-test", var configPath, var seconds, var logPath] => WatchTest(configPath, int.Parse(seconds), logPath),
             _ => RunApp(args.Contains("--tray")),
