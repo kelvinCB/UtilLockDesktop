@@ -75,5 +75,7 @@ Check(wav.Length == 44 + AlarmRules.SampleRate * 2 && wav.AsSpan(0, 4).SequenceE
 var samples = Enumerable.Range(0, AlarmRules.SampleRate).Select(i => BitConverter.ToInt16(wav, 44 + i * 2)).ToArray();
 Check(samples.Max() > 29000 && samples[AlarmRules.SampleRate / 4 - 100] == 0, "fuerte y con huecos entre pitidos");
 
+MasPruebas.Run(Check);
+
 Console.WriteLine($"{total - failures}/{total} pruebas correctas");
 return failures == 0 ? 0 : 1;

@@ -17,10 +17,29 @@ jobs:
       - uses: actions/setup-dotnet@v5
         with:
           dotnet-version: '9.0.x'
+      - name: Herramienta de cobertura
+        run: dotnet tool install --global dotnet-coverage
       - name: Pruebas
-        run: dotnet run --project tests/UtilLockDesktop.Tests
+        shell: pwsh
+        run: |
+          dotnet build tests/UtilLockDesktop.Tests --nologo -v quiet
+          dotnet-coverage collect -f cobertura -o cobertura/unitarias.xml "dotnet run --no-build --project tests/UtilLockDesktop.Tests"
       - name: Publicar la app con .NET incluido
         run: dotnet publish src/UtilLockDesktop -c Release -r win-x64 --self-contained true -o publish
+      - name: Ventana, alarma y vigilancia con un navegador real
+        shell: pwsh
+        run: ./installer/probar-app.ps1
+      - name: Cobertura
+        if: always()
+        shell: pwsh
+        run: ./installer/cobertura.ps1
+      - uses: actions/upload-artifact@v4
+        if: always()
+        with:
+          name: pantallas-y-cobertura
+          path: |
+            pantallas/
+            cobertura/
       - name: Instalar Inno Setup
         run: choco upgrade innosetup -y --no-progress
       - name: Crear el instalador
