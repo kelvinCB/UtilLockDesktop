@@ -9,7 +9,7 @@ namespace UtilLock.Desktop.UI;
 /// <summary>
 /// The push-up counter. Opened from the alarm card it also decides when the alarm makes noise: quiet
 /// while the camera sees someone, ringing otherwise. Without that job (the 100 push-ups to get out
-/// of the protection) it is silent.
+/// of the protection) it is silent. Both have a button that skips the push-ups, for testing.
 /// </summary>
 public partial class PushUpWindow : Window
 {
@@ -32,7 +32,7 @@ public partial class PushUpWindow : Window
     /// <summary>All the push-ups were done.</summary>
     public bool Completed => _session.State.Done;
 
-    /// <summary>"Quitar alarma (solo pruebas)" was pressed.</summary>
+    /// <summary>The "solo pruebas" button was pressed.</summary>
     public bool Skipped { get; private set; }
 
     private static long Now => Environment.TickCount64;
@@ -47,7 +47,7 @@ public partial class PushUpWindow : Window
 
         CameraHost.Content = camera.View;
         Back.Content = sound is null ? "Cancelar (la protección sigue activa)" : "Volver";
-        TestOff.Visibility = sound is null ? Visibility.Collapsed : Visibility.Visible;
+        TestOff.Content = sound is null ? "Saltar flexiones (solo pruebas)" : "Quitar alarma (solo pruebas)";
         Back.Click += (_, _) => Close();
         TestOff.Click += (_, _) => { Skipped = true; Close(); };
         OtherCamera.Click += (_, _) => _camera.NextCamera();

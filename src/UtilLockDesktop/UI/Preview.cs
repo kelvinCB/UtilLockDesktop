@@ -376,6 +376,14 @@ internal static class Preview
         for (var i = 0; i < 2; i++) await camera.PushUp();
         await Task.Delay(2000);
         Expect(Counter() is null && headline.Text == "Uli espera tu señal", "hechas las flexiones, desactiva");
+        await Click("Toggle");
+        await Click("DialogOk");
+        await Task.Delay(1500);
+        await Click("Toggle");
+        await Click("DialogOk");
+        await PressIn(Counter()!, "TestOff");
+        await Task.Delay(1500);
+        Expect(Counter() is null && headline.Text == "Uli espera tu señal", "el botón de prueba salta las flexiones y desactiva");
         actions.StopReps = 0;
         await Click("Toggle");
         await Click("DialogOk");

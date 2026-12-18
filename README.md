@@ -34,8 +34,14 @@ fuerte, igual que en la app de Android: sube el volumen al máximo (al 50 % con 
 devuelve a como estaba al apagarla. Se apaga sola a los 15 minutos. **Probar alarma** la enciende
 sin necesidad de bloquear nada.
 
-El contador de push-ups **todavía no está**: falta conectar una cámara (el móvil). Mientras tanto la
-alarma se quita con **Quitar alarma (solo pruebas)** y la protección se desactiva sin flexiones.
+**Haz 5 push-ups** abre el contador. Necesita una cámara; sirve el móvil (*Configuración › Bluetooth y
+dispositivos › Dispositivos móviles › Administrar dispositivos*, activando su uso como cámara). La
+alarma calla mientras la cámara ve a una persona y se apaga al completar las 5. Las imágenes se
+analizan en el equipo con MediaPipe (incluido en `Camera/vendor`), sin guardarlas ni enviarlas.
+
+Con la protección activada, **desactivarla, salir o quitar palabras, sitios o filtros cuesta 100
+flexiones**, como en el móvil. Mientras la app está en pruebas, el contador tiene un botón «solo
+pruebas» que las salta (y el de la alarma la apaga), así que sin cámara no te quedas encerrado.
 
 ## Cómo bloquea
 
@@ -65,7 +71,8 @@ No cubre:
 - La página puede verse una fracción de segundo antes de cerrarse.
 
 No es infalible contra ti mismo: eres administrador del equipo y puedes desactivarlo, terminar el
-proceso o editar hosts. Sin contraseña ni reto, el interruptor apaga todo.
+proceso, editar hosts o desinstalar la app. Las 100 flexiones son un freno, no una cerradura, y hoy
+el botón «solo pruebas» las salta.
 
 ## Cuidado con las palabras amplias
 
@@ -74,7 +81,7 @@ Se busca la palabra en cualquier parte de la dirección. `games` bloquea, por ej
 
 ## Desactivar y desinstalar
 
-- **Desactivar:** botón **Desactivar** (pide permiso de administrador). Quita el bloque de hosts,
+- **Desactivar:** botón **Desactivar** (100 flexiones y permiso de administrador). Quita el bloque de hosts,
   las políticas, el DNS y el arranque automático.
 - **Desinstalar:** *Configuración › Aplicaciones › UtilLock*. Primero quita el bloqueo del sistema.
   Si la instalaste desde el código, en PowerShell, desde esta carpeta:

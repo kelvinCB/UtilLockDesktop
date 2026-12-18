@@ -194,6 +194,6 @@ internal static class PushUpTests
         check(s.State.Count == 0, "mover la cámara no cuenta");
 
         check(StopRules.Reps == 100 && AlarmRules.Reps == 5, "5 para la alarma, 100 para salir");
-        check(!StopRules.Enforced, "las 100 no se exigen hasta verificar la cámara");
+        check(StopRules.Enforced && StopRules.Required == 100, "desactivar cuesta las 100");
     }
 }

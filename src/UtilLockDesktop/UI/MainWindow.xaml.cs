@@ -244,7 +244,7 @@ public partial class MainWindow : Window
         counter.Closed += (_, _) =>
         {
             _earning = null;
-            closed.SetResult(counter.Completed);
+            closed.SetResult(counter.Completed || counter.Skipped);
         };
         counter.Show();
         return await closed.Task;

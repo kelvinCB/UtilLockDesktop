@@ -34,13 +34,17 @@ auriculares puestos, ni donde un ruido repentino pueda causar daño o molestias 
 
 6. EJERCICIO FÍSICO
 La app puede pedirte hacer flexiones. Hazlas solo si tu salud lo permite; si sientes dolor, mareo o
-dificultad para respirar, para. Ante la duda, consulta a un profesional sanitario.
+dificultad para respirar, para. Ante la duda, consulta a un profesional sanitario. Con la protección
+activada, desactivarla o quitar palabras y sitios pide 100 flexiones.
 
 7. PRIVACIDAD
 No hay cuentas, anuncios ni telemetría, y la app no envía tus datos a quien la publica. Guarda en tu
 equipo tus listas y el número de bloqueos del día; no guarda un historial de las páginas que visitas.
 Si activas el filtro DNS familiar, tus consultas DNS van a Cloudflare, según su política de
 privacidad. La descarga desde GitHub se rige por las condiciones de GitHub.
+El contador de flexiones usa la cámara (o tu móvil como cámara) solo mientras su pantalla está
+abierta. Las imágenes se analizan en tu equipo; la app no las guarda ni las envía. El detector es
+MediaPipe, de Google, bajo licencia Apache 2.0.
 
 8. LO QUE NO GARANTIZA
 Ningún bloqueador es infalible. La app puede no bloquear algunos contenidos o bloquear páginas

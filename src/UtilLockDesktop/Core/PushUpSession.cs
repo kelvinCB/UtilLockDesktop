@@ -7,12 +7,12 @@ public static class StopRules
     public const int Reps = 100;
 
     /// <summary>
-    /// Off until the counter has been checked with the owner's real camera: a counter that does not
-    /// count would leave no way to switch the protection off.
+    /// On, as on the phone. The counter screen keeps a "solo pruebas" button that skips them, so a
+    /// broken camera does not lock anyone in while the app is being tried out.
     /// </summary>
-    public static readonly bool Enforced = false;
+    public static readonly bool Enforced = true;
 
-    /// <summary>What it costs today: 0 while the rule is off.</summary>
+    /// <summary>What it costs: 0 if the rule is ever switched off.</summary>
     public static int Required => Enforced ? Reps : 0;
 }
 
