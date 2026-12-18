@@ -297,6 +297,18 @@ internal static class Preview
         Expect(modal.IsVisible && modal.Ringing && headline.Text == "Estás protegido", "con la alarma no se cierra ni se desactiva");
         static PushUpWindow? Counter() => System.Windows.Application.Current.Windows.OfType<PushUpWindow>().SingleOrDefault();
         static string Text(Window from, string name) => ((TextBlock)from.FindName(name)!).Text;
+        static async Task<PushUpWindow> OpenedCounter()
+        {
+            for (var i = 0; i < 50 && Counter() is null; i++) await Task.Delay(100);
+            return Counter() ?? throw new InvalidOperationException("No se abrió el contador de flexiones.");
+        }
+        // A slow machine can take longer than one fixed pause to react to a click.
+        async Task ExpectTitle(string wanted, string what)
+        {
+            for (var i = 0; i < 50 && Text(window, "DialogTitle") != wanted; i++) await Task.Delay(100);
+            var seen = Text(window, "DialogTitle");
+            Expect(seen == wanted, seen == wanted ? what : $"{what} (se vio «{seen}»)");
+        }
         async Task PressIn(Window from, string name)
         {
             var peer = new ButtonAutomationPeer((System.Windows.Controls.Button)from.FindName(name)!);
@@ -348,15 +360,15 @@ internal static class Preview
         // The rule for getting out, switched on only for this test, with 2 instead of 100.
         actions.StopReps = 2;
         await Click("Toggle");
-        Expect(Text(window, "DialogTitle") == "2 push-ups para desactivar", "desactivar pide las flexiones");
+        await ExpectTitle("2 push-ups para desactivar", "desactivar pide las flexiones");
         await Click("DialogOk");
-        await PressIn(Counter()!, "Back");
+        await PressIn(await OpenedCounter(), "Back");
         Expect(Counter() is null && headline.Text == "Estás protegido", "cancelar deja la protección");
         var before = words.Children.Count;
         var chip = (System.Windows.Controls.Button)((StackPanel)((Border)words.Children[0]).Child).Children[1];
         ((IInvokeProvider)new ButtonAutomationPeer(chip).GetPattern(PatternInterface.Invoke)).Invoke();
         await Task.Delay(300);
-        Expect(Text(window, "DialogTitle") == "2 push-ups para quitar la palabra", "quitar una palabra las pide");
+        await ExpectTitle("2 push-ups para quitar la palabra", "quitar una palabra las pide");
         await Click("DialogCancel");
         Expect(words.Children.Count == before, "sin hacerlas la palabra sigue");
         var adult = Find<System.Windows.Controls.CheckBox>("AdultList");
@@ -367,7 +379,7 @@ internal static class Preview
         Expect(adult.IsChecked == true, "quitar la lista de adultos también");
         await Click("Toggle");
         await Click("DialogOk");
-        counter = Counter()!;
+        counter = await OpenedCounter();
         camera = actions.Camera;
         camera.Say(CameraState.Ready);
         await camera.See(200, 4600);
